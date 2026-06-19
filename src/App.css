@@ -60,3 +60,17 @@ button{
   padding: 20px;
   border-radius: 20px;
 }
+.error-message {
+  color: #ff6b6b;
+  background-color: rgba(255, 107, 107, 0.15);
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 16px;
+  max-width: 400px;
+  text-align: center;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
