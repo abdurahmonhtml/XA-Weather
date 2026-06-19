@@ -1,34 +1,25 @@
 import { useState } from 'react'
 import './App.css'
-import rain from "./assets/susan-lu4esm-rain-6812.gif"
-import clear from "./assets/susan-lu4esm-sea-671.gif"
-import clouds from "./assets/t0ngo-cloud-4058.gif"
-import snow from "./assets/juliush-snow-1832.gif"
+import {
+  getWeatherBackgroundImage,
+  buildWeatherApiUrl,
+  extractWeatherData,
+} from "./utils/weatherHelpers"
 
 
 function App() {
   const [city, setCity] = useState("")
   const [data, setData] = useState(null)
 
-  const API_KEY = "0917c6302f5a62a8e24782fe95136346"
-
   const getWeather = () => {
     if (!city) return
 
-    fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`
-    )
+    fetch(buildWeatherApiUrl(city))
       .then(res => res.json())
       .then(result => setData(result))
   }
 
-  const getBg = (weather) => {
-    if (weather === "Clear") return clear
-    if (weather === "Clouds") return clouds
-    if (weather === "Rain") return rain
-    if (weather === "Snow") return snow
-    return clear
-  }
+  const extracted = extractWeatherData(data)
 
   return (
     <div className="App">
@@ -47,18 +38,14 @@ function App() {
           className="contents"
           style={{
             backgroundImage: data
-              ? `url(${getBg(data.weather[0].main)})`
+              ? `url(${getWeatherBackgroundImage(data.weather[0].main)})`
               : ""
           }}
         >
-          <h2>Location: {data?.name}</h2>
-          <h2>Temperature: {data?.main?.temp}°C</h2>
-          <h2>Weather: {data?.weather?.[0]?.main}</h2>
-          <h2>
-            Time: {data
-              ? new Date(data.dt * 1000).toLocaleTimeString()
-              : ""}
-          </h2>
+          <h2>Location: {extracted?.name}</h2>
+          <h2>Temperature: {extracted?.temp}°C</h2>
+          <h2>Weather: {extracted?.weatherMain}</h2>
+          <h2>Time: {extracted?.time ?? ""}</h2>
         </div>
       </div>
     </div>
