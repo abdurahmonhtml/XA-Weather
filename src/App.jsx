@@ -5,21 +5,37 @@ import clear from "./assets/susan-lu4esm-sea-671.gif"
 import clouds from "./assets/t0ngo-cloud-4058.gif"
 import snow from "./assets/juliush-snow-1832.gif"
 
+const API_KEY = import.meta.env.VITE_WEATHER_API_KEY
 
 function App() {
   const [city, setCity] = useState("")
   const [data, setData] = useState(null)
-
-  const API_KEY = "0917c6302f5a62a8e24782fe95136346"
+  const [error, setError] = useState(null)
 
   const getWeather = () => {
-    if (!city) return
+    const trimmed = city.trim()
+    if (!trimmed || trimmed.length > 100) return
 
+    setError(null)
     fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`
+      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(trimmed)}&units=metric&appid=${API_KEY}`
     )
-      .then(res => res.json())
-      .then(result => setData(result))
+      .then(res => {
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+        return res.json()
+      })
+      .then(result => {
+        if (result.cod && result.cod !== 200) {
+          setError(result.message || "City not found")
+          setData(null)
+        } else {
+          setData(result)
+        }
+      })
+      .catch(() => {
+        setError("Failed to fetch weather data")
+        setData(null)
+      })
   }
 
   const getBg = (weather) => {
@@ -38,10 +54,13 @@ function App() {
         <input
           type="text"
           placeholder="Enter the location"
+          maxLength={100}
           onChange={(e) => setCity(e.target.value)}
         />
 
         <button onClick={getWeather}>Discover</button>
+
+        {error && <p className="error">{error}</p>}
 
         <div
           className="contents"
